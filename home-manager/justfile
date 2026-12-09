@@ -4,14 +4,32 @@ default:
 run:
     nix shell --ignore-environment . --command bash --norc --noprofile
 
-# Activate home-manager config (run this after editing home.nix)
-switch:
+# Activate the full environment. With no argument, the profile comes from
+# hostname -s via profiles/default.nix. An unknown hostname is an error.
+switch profile="":
     #!/usr/bin/env bash
-    if [[ "$(uname)" == "Darwin" ]]; then
-        nix run github:nix-community/home-manager -- switch -b backup --flake .#mac-desktop
-    else
-        nix run github:nix-community/home-manager -- switch -b backup --flake .#desktop
+    set -euo pipefail
+    profile="{{profile}}"
+    if [[ -z "$profile" ]]; then
+        host="$(hostname -s)"
+        if ! profile="$(nix eval --raw --file profiles/default.nix "hostnameProfiles.\"${host}\"" 2>/dev/null)"; then
+            echo "unknown hostname ${host}. pass a profile: just switch home" >&2
+            exit 1
+        fi
     fi
+    if [[ "$(uname)" == "Darwin" ]]; then
+        cfg="${profile}-full_env-darwin"
+    else
+        cfg="${profile}-full_env"
+    fi
+    nix run github:nix-community/home-manager -- switch -b backup --flake ".#${cfg}"
+
+# Activate the term-only environment. The profile is required: a container
+# hostname is not the host's name.
+switch-term profile:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    nix run github:nix-community/home-manager -- switch -b backup --flake ".#{{profile}}-term_only_env"
 
 # Remove existing dotfiles that home-manager would refuse to overwrite
 clean-dotfiles:

@@ -22,7 +22,7 @@ Nix flakes, driven by `just` recipes.
 | Path | What it is |
 |---|---|
 | `nixos/` | NixOS system flake — `nixosConfigurations.nixos` (`configuration.nix`; disks/bootloader from `/etc/nixos/hardware-configuration.nix`, impure) |
-| `home-manager/` | home-manager flake — `home.nix` (workstation) imports `home-container.nix` (portable base) |
+| `home-manager/` | home-manager flake — `profiles/` list features, `features/` define programs and settings |
 | `configs/` | App configs symlinked into `~/.config` by home-manager (kitty, hypr, waybar, mako, nvim, zsh) |
 | `secrets/` | Standalone sops/age secrets tooling; encrypted data in the `store/` submodule |
 | `nixos-rapsberry/` | Raspberry Pi 5 NixOS config (`nixosConfigurations.rpi5`, aarch64) |
@@ -42,11 +42,14 @@ cd nixos && just switch      # sudo nixos-rebuild switch --impure --flake .#nixo
 
 **User environment (home-manager):**
 ```bash
-cd home-manager && just switch          # picks .#desktop on Linux, .#nixtest-mac on Darwin
+cd home-manager && just switch          # hostname -> profile, then .#<profile>-full_env (Linux) or -darwin
+cd home-manager && just switch home     # skip hostname detection
+cd home-manager && just switch-term celantur  # .#<profile>-term_only_env
 cd home-manager && just install-dotfiles # removes conflicting ~/.zshrc & ~/.config/nvim first, then switches
 ```
-home-manager flake outputs: `desktop` (x86_64-linux), `mac-desktop`
-(aarch64-darwin), `container` (portable base only).
+Each profile in `profiles/` has two feature lists, `environments.term` and `environments.full`. `just switch` activates the full list. `just switch-term` activates the term list. A feature module in `features/` owns the programs and settings for that name; the environment outputs only turn those features on. `celantur` hostnames include `georgii-laptop`. `home` hostnames are unset. The full list adds `graphical-login-session` and `apps`. `celantur` also enables `cursor`. `home` also enables `claude` and `games`. NixOS Steam follows `games` on the full list. An unknown hostname does not switch.
+
+home-manager flake outputs, per profile: `<profile>-full_env` and `<profile>-term_only_env` (`x86_64-linux`), plus `<profile>-full_env-darwin` (`aarch64-darwin`).
 
 **Raspberry Pi:** build/deploy `nixosConfigurations.rpi5` from `nixos-rapsberry/`
 (aarch64; the workstation enables `boot.binfmt.emulatedSystems = [ "aarch64-linux" ]`
@@ -54,13 +57,8 @@ so it can build Pi closures under QEMU).
 
 ## home-manager structure
 
-- `home-container.nix` — the portable base, and the only layer safe for containers.
-  Defines zsh + oh-my-zsh, git, rbw, the leaf CLI toolset (ripgrep, fd, bottom,
-  lazygit, neovim, just, jq, uv, nodejs, claude-code, …), and symlinks the nvim
-  config. Identity falls back to `HM_USERNAME`/`HM_HOME` env vars for container use.
-- `home.nix` — workstation layer. Imports the container base, sets the real
-  `georgii` identity, symlinks GUI configs (kitty/hypr/waybar/mako), and adds
-  desktop packages + user systemd services (gnome-keyring, polkit agent, ssh-agent).
+- `profiles/` — one file per profile. `environments.term` and `environments.full` are lists of feature names. Hostnames select the profile.
+- `features/` — one module per feature. Each module declares `features.<name>.enable` and, when enabled, the programs and settings for that feature. A directory under `features/` is one feature: its `default.nix` declares the enable flag and imports the files in that directory. `cli-dev/` is shell, git, dev tools, Bitwarden CLI, Neovim, and the GitHub placeholder. `graphical-login-session/` is the account, desktop config, session agents, SSH client, and default applications. `apps/` is Spotify, Zoom, and Telegram. `games/` is Lutris, Discord, and NixOS Steam. Standalone files remain their own features: `base`, `cursor` (celantur), and `claude` (home).
 
 Configs are linked with `config.lib.file.mkOutOfStoreSymlink` so edits under
 `configs/` take effect live without a rebuild. zsh and nvim are wired up through
@@ -70,7 +68,7 @@ home-manager — there is no per-config `setup.sh`/`justfile` to run.
 
 Based on [kickstart.nvim](https://github.com/nvim-lua/kickstart.nvim) with
 lazy.nvim. Entry point `configs/nvim/nvim-conf/init.lua`; symlinked to
-`~/.config/nvim` by home-manager (`home-container.nix`).
+`~/.config/nvim` by home-manager (`features/cli-dev/nvim.nix`).
 
 Plugins split across `lua/config/plugins/`:
 - `core.lua` — general editing plugins

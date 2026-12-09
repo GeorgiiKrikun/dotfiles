@@ -16,9 +16,22 @@
         "type": "github"
       }
     },
+    "profiles": {
+      "flake": false,
+      "locked": {
+        "path": "../home-manager/profiles",
+        "type": "path"
+      },
+      "original": {
+        "path": "../home-manager/profiles",
+        "type": "path"
+      },
+      "parent": []
+    },
     "root": {
       "inputs": {
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs",
+        "profiles": "profiles"
       }
     }
   },

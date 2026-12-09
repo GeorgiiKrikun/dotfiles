@@ -12,11 +12,9 @@
 
     outputs = { self, nixpkgs, nixpkgs-unstable, home-manager }:
         let
-            supportedSystems = [
-                "x86_64-linux" 
-                "aarch64-linux" 
-                "aarch64-darwin"
-            ];
+            lib = nixpkgs.lib;
+
+            profiles = (import ./profiles).profiles;
 
             # Packages pulled from nixos-unstable while 26.05 lags behind.
             # claude-code needs >= 2.1.280 for Opus 5.5; cursor-cli for freshness.
@@ -30,7 +28,7 @@
                     inherit (unstable) claude-code cursor-cli;
                 }
                 # 26.05's nsight_systems (2025.1) deletes bin/nsys and bin/nsys-ui.
-                // nixpkgs.lib.optionalAttrs (nixpkgs.lib.hasSuffix "-linux" system) {
+                // lib.optionalAttrs (lib.hasSuffix "-linux" system) {
                     nsight_systems = unstable.cudaPackages.nsight_systems;
                 };
 
@@ -41,27 +39,46 @@
                     overlays = [ (unstableOverlay system) ];
                 };
 
-            mkHomeConfig = system:
+            mkHomeConfig = { system, profile, environment }:
                 let
-                    pkgs = mkPkgs system;
-                in home-manager.lib.homeManagerConfiguration {
-                    pkgs = pkgs;
-                    modules = [ ./home.nix ];
-                };
+                    selected = profiles.${profile}.environments.${environment};
+                in
+                    home-manager.lib.homeManagerConfiguration {
+                        pkgs = mkPkgs system;
+                        modules = [
+                            ./features
+                            { features = lib.genAttrs selected (_: { enable = true; }); }
+                        ];
+                    };
 
-            mkHomeContainerConfig = system:
-                let
-                    pkgs = mkPkgs system;
-                in home-manager.lib.homeManagerConfiguration {
-                    pkgs = pkgs;
-                    modules = [ ./home-container.nix ];
-                };
+            homeConfigurations = lib.listToAttrs (lib.concatMap (profile: [
+                {
+                    name = "${profile}-full_env";
+                    value = mkHomeConfig {
+                        system = "x86_64-linux";
+                        inherit profile;
+                        environment = "full";
+                    };
+                }
+                {
+                    name = "${profile}-term_only_env";
+                    value = mkHomeConfig {
+                        system = "x86_64-linux";
+                        inherit profile;
+                        environment = "term";
+                    };
+                }
+                {
+                    name = "${profile}-full_env-darwin";
+                    value = mkHomeConfig {
+                        system = "aarch64-darwin";
+                        inherit profile;
+                        environment = "full";
+                    };
+                }
+            ]) (lib.attrNames profiles));
         in
         {
-            homeConfigurations = {
-                "desktop"     = mkHomeConfig "x86_64-linux";
-                "mac-desktop" = mkHomeConfig "aarch64-darwin";
-                "container"   = mkHomeContainerConfig "x86_64-linux";
-            };
+            inherit homeConfigurations;
         };
 }

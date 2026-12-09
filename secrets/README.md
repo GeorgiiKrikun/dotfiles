@@ -87,7 +87,7 @@ convenience on top of the personal-key root.
 ## Future: home-manager consumption (not enabled)
 
 To later let home-manager auto-materialize a secret, add the sops-nix input and
-module to `../home-manager/flake.nix` / `home.nix`:
+module to `../home-manager/flake.nix` / a feature module under `features/`:
 
 ```nix
 # flake input

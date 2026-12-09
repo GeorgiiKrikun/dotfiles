@@ -2,7 +2,14 @@
 # the installer-generated /etc/nixos/hardware-configuration.nix (not in git).
 # Rebuilds must be impure: `just switch`.
 
-{ config, lib, pkgs, ... }:
+{ config, lib, pkgs, dotfilesProfiles, ... }:
+let
+    host = lib.removeSuffix "\n" (builtins.readFile /etc/hostname);
+    profileName = dotfilesProfiles.hostnameProfiles.${host} or null;
+    enabledFeatures =
+        if profileName == null then [ ]
+        else dotfilesProfiles.profiles.${profileName}.environments.full;
+in
 {
     imports = [ /etc/nixos/hardware-configuration.nix ];
 
@@ -176,8 +183,9 @@
     system.stateVersion = "25.11";
 
     services.blueman.enable = true;
+    # Follows the home-manager "games" feature for this machine's profile.
     programs.steam = {
-        enable = true;
+        enable = lib.elem "games" enabledFeatures;
         remotePlay.openFirewall = true;
     };
 

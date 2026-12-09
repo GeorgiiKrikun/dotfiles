@@ -1,0 +1,27 @@
+{ config, lib, pkgs, ... }:
+let
+    pythonWithDebugpy = pkgs.python3.withPackages (ps: [ ps.debugpy ]);
+in
+{
+    config = lib.mkIf config.features.cli-dev.enable {
+        home.file.".local/bin/python-debugpy".source = "${pythonWithDebugpy}/bin/python3";
+
+        home.packages = (with pkgs; [
+            ripgrep
+            bottom
+            fd
+            git
+            zip
+            unzip
+            lazygit
+            nodejs
+            just
+            nixd
+            uv
+            jq
+            tree-sitter
+            ouch
+            gh
+        ]) ++ lib.optionals pkgs.stdenv.isLinux [ pkgs.nsight_systems ];
+    };
+}
