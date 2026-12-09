@@ -5,16 +5,20 @@ and [age](https://github.com/FiloSottile/age). Secrets are committed
 **encrypted-at-rest** and can be carried between machines — including SSH private
 keys.
 
-This is standalone: you manage secrets manually with `just` recipes. Nothing is
-wired into the NixOS / home-manager configs yet (see *Future* below).
+`cd home-manager && just switch` (and `just switch-term`) finish by running
+`just login` in this directory. Login decrypts the store with the age key and
+signs in the tools below. Decrypted values stay out of the Nix store. If the
+age key or `store/secrets.yaml` is missing, login is skipped and the switch
+still succeeds.
 
 ## Layout
 
 ```
 secrets/
-  flake.nix     devshell: sops, age, ssh-to-age, rbw
+  flake.nix     devshell: sops, age, ssh-to-age, rbw, python3
   .sops.yaml    recipient rules — PUBLIC age keys only (safe to commit)
   justfile      workflow recipes
+  login.py      apply store/secrets.yaml to gh, Cursor CLI, Claude Code, ssh
   store/        git submodule -> PRIVATE repo; holds encrypted secrets.yaml
 ```
 
@@ -59,6 +63,7 @@ just store-key        # paste the AGE-SECRET-KEY-… line
 cd secrets
 just edit             # edit store/secrets.yaml (opens $EDITOR, re-encrypts on save)
 just view             # decrypt store/secrets.yaml to stdout
+just login            # sign in tools from the store (also run at the end of home-manager switch)
 ```
 
 ## New machine
@@ -84,23 +89,24 @@ just rekey                           # re-encrypt all secrets to the new recipie
 using a key it already has — no new secret to distribute. This is optional
 convenience on top of the personal-key root.
 
-## Future: home-manager consumption (not enabled)
+## Tool login
 
-To later let home-manager auto-materialize a secret, add the sops-nix input and
-module to `../home-manager/flake.nix` / a feature module under `features/`:
+`just login` reads flat keys from `store/secrets.yaml`. Each key is optional.
 
-```nix
-# flake input
-inputs.sops-nix.url = "github:Mic92/sops-nix";
+| Key | What login does |
+|---|---|
+| `github_token` | `gh auth login --with-token`. A classic PAT. `gh` asks for `repo`, `read:org`, and `gist`; add `write:packages` if you publish packages. An existing `gh` login is left in place, including when the saved token differs. |
+| `cursor_api_key` | A Cursor dashboard key whose type is Cursor and whose permissions include the CLI. `just login` exchanges it for a stored CLI session. No browser prompt. |
+| `claude_code_oauth_token` | Written the same way. Generate it once with `claude setup-token` (about a year). The `claude` wrapper exports it only when `~/.claude/.credentials.json` is missing. |
+| `ssh_ed25519_private` | Installed to `~/.ssh/id_ed25519` when that file is absent. `just deploy-ssh` still overwrites a chosen path on purpose. |
 
-# in a home-manager module
-imports = [ inputs.sops-nix.homeManagerModules.sops ];
-sops = {
-  age.keyFile = "${config.home.homeDirectory}/.config/sops/age/keys.txt";
-  defaultSopsFile = ../secrets/store/secrets.yaml;
-  secrets.example_token = {};   # -> $XDG_RUNTIME_DIR/secrets/example_token
-};
-```
+Git uses `gh` as the credential helper for `https://github.com` and `https://gist.github.com`, so HTTPS remotes work once `gh` is logged in.
 
-The same encrypted `store/secrets.yaml` and the same age key are reused — this
-layer is additive and off by default.
+These stay interactive. Login cannot finish them:
+
+- `rbw` (the master password is the thing that bootstraps the age key)
+- Spotify, Zoom, Telegram, Discord
+- Claude Code when `~/.claude/.credentials.json` already exists
+
+Open a new terminal after the first switch that installs the wrappers. The
+current shell may still be pointing at the previous `cursor-agent` or `claude`.

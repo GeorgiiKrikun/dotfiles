@@ -15,6 +15,8 @@ just install-dotfiles       # remove conflicting ~/.zshrc and ~/.config/nvim, th
 
 `just switch` with no argument reads `hostname -s` and looks it up in `profiles/`. An unknown hostname stops. It does not fall through to `home`.
 
+`just switch` and `just switch-term` then run `just login` in `../secrets`. That signs in `gh` and, on a machine with no saved session, Cursor CLI and Claude Code, from the private secrets store. A missing age key or store skips login and does not fail the switch. See `secrets/README.md`.
+
 `georgii-laptop` selects `celantur`. The `home` profile has no hostnames yet, so select it by name.
 
 ## Profiles

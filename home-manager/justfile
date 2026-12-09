@@ -23,6 +23,7 @@ switch profile="":
         cfg="${profile}-full_env"
     fi
     nix run github:nix-community/home-manager -- switch -b backup --flake ".#${cfg}"
+    just --justfile ../secrets/justfile login
 
 # Activate the term-only environment. The profile is required: a container
 # hostname is not the host's name.
@@ -30,6 +31,7 @@ switch-term profile:
     #!/usr/bin/env bash
     set -euo pipefail
     nix run github:nix-community/home-manager -- switch -b backup --flake ".#{{profile}}-term_only_env"
+    just --justfile ../secrets/justfile login
 
 # Remove existing dotfiles that home-manager would refuse to overwrite
 clean-dotfiles:

@@ -87,14 +87,18 @@ Portable, versioned secrets committed **encrypted-at-rest**. The public
 machinery lives here; encrypted data lives in the private `secrets/store`
 submodule. Root of trust is a personal age key (`~/.config/sops/age/keys.txt`,
 backed up in Bitwarden — never committed). SSH private keys are themselves stored
-inside sops. Not yet wired into NixOS/home-manager (sops-nix is documented as a
-future step).
+inside sops. Not wired through sops-nix: the store lives outside the
+home-manager flake, and decrypted values must not enter the Nix store.
+`just switch` in home-manager runs `secrets/just login`, which decrypts at
+switch time and signs in `gh`, Cursor CLI, and Claude Code when those secrets
+exist.
 
 ```bash
 cd secrets
 just edit          # edit & re-encrypt store/secrets.yaml
 just view          # decrypt to stdout
 just rekey         # re-encrypt to current .sops.yaml recipients
+just login         # sign in tools from the store (also run by home-manager switch)
 just deploy-ssh    # materialize a stored SSH key onto a new machine
 ```
 
