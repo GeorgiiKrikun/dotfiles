@@ -22,8 +22,9 @@ switch profile="":
     else
         cfg="${profile}-full_env"
     fi
-    # Impure so base.nix can read HM_USERNAME, HM_HOME, USER, and HOME.
-    nix run --impure github:nix-community/home-manager -- switch -b backup --flake ".#${cfg}"
+    # --impure belongs to home-manager so its Nix build can read
+    # HM_USERNAME, HM_HOME, USER, and HOME. `nix run --impure` does not.
+    nix run github:nix-community/home-manager -- switch --impure -b backup --flake ".#${cfg}"
     just --justfile ../secrets/justfile login
 
 # Activate the term-only environment. The profile is required: a container
@@ -31,7 +32,7 @@ switch profile="":
 switch-term profile:
     #!/usr/bin/env bash
     set -euo pipefail
-    nix run --impure github:nix-community/home-manager -- switch -b backup --flake ".#{{profile}}-term_only_env"
+    nix run github:nix-community/home-manager -- switch --impure -b backup --flake ".#{{profile}}-term_only_env"
     just --justfile ../secrets/justfile login
 
 # Remove existing dotfiles that home-manager would refuse to overwrite
