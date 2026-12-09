@@ -36,7 +36,7 @@ A name in those lists turns on `features.<name>.enable`. A directory under `feat
 
 | Feature | What it adds |
 |---|---|
-| `base` | home-manager, fallback username `appuser` |
+| `base` | home-manager. Username and home come from `HM_USERNAME` and `HM_HOME`, or from the user running the switch. The uid is that user's uid. |
 | `cli-dev` | zsh, git, Neovim, Bitwarden CLI, dev tools |
 | `cursor` | Cursor CLI, work only |
 | `claude` | Claude Code, home only |
