@@ -26,6 +26,7 @@
                         ssh-to-age
                         rbw
                         just
+                        python3
                     ];
 
                     # Every recipe looks for the personal age key here.

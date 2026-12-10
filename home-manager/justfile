@@ -22,14 +22,26 @@ switch profile="":
     else
         cfg="${profile}-full_env"
     fi
-    nix run github:nix-community/home-manager -- switch -b backup --flake ".#${cfg}"
+    # --impure belongs to home-manager so its Nix build can read
+    # HM_USERNAME, HM_HOME, USER, and HOME. `nix run --impure` does not.
+    export USER="${USER:-$(id -un)}"
+    export HOME="${HOME:-$(getent passwd "$USER" | cut -d: -f6)}"
+    export HM_USERNAME="${HM_USERNAME:-$USER}"
+    export HM_HOME="${HM_HOME:-$HOME}"
+    nix run github:nix-community/home-manager -- switch --impure -b backup --flake ".#${cfg}"
+    just --justfile ../secrets/justfile login
 
 # Activate the term-only environment. The profile is required: a container
 # hostname is not the host's name.
 switch-term profile:
     #!/usr/bin/env bash
     set -euo pipefail
-    nix run github:nix-community/home-manager -- switch -b backup --flake ".#{{profile}}-term_only_env"
+    export USER="${USER:-$(id -un)}"
+    export HOME="${HOME:-$(getent passwd "$USER" | cut -d: -f6)}"
+    export HM_USERNAME="${HM_USERNAME:-$USER}"
+    export HM_HOME="${HM_HOME:-$HOME}"
+    nix run github:nix-community/home-manager -- switch --impure -b backup --flake ".#{{profile}}-term_only_env"
+    just --justfile ../secrets/justfile login
 
 # Remove existing dotfiles that home-manager would refuse to overwrite
 clean-dotfiles:

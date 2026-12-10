@@ -1,0 +1,26 @@
+default:
+    just --list
+
+# Build the NixOS rootfs tarball.
+build:
+    nix build .
+
+# Import the tarball into Docker as dotfiles-nixos-test.
+load: build
+    ./test.sh load
+
+# Boot a privileged systemd container.
+up:
+    ./test.sh up
+
+# Copy this repo into the container and run switch-term. PROFILE defaults to celantur.
+test:
+    ./test.sh test
+
+# Remove the container.
+down:
+    ./test.sh down
+
+# Build, boot, and run the switch test.
+all:
+    ./test.sh all
