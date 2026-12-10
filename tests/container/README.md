@@ -36,6 +36,12 @@ rebuilding. `just down` removes the container.
 The container name and image name are both `dotfiles-nixos-test`. Boot uses
 `--privileged` and `--cgroupns=host` because the system runs under systemd.
 
+```bash
+docker exec -it dotfiles-nixos-test bash
+```
+
+`ls`, `bash`, `git`, and `just` are linked into `/usr/bin`, because `docker exec` does not source `/etc/profile` and would otherwise miss the NixOS profile. A shell as `tester` is `docker exec -u tester -it dotfiles-nixos-test bash`.
+
 NixOS resolvconf would replace Docker's resolver with an empty file, so the
 image leaves resolvconf off and the container keeps the host nameserver.
 `test.sh` writes public resolvers if a running container still has none.

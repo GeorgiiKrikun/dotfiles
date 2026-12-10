@@ -16,7 +16,22 @@ build() {
 load() {
     local tarball
     tarball=$(echo "$here"/result/tarball/*.tar.xz)
-    docker import "$tarball" "$image"
+    docker import \
+        --change 'ENV PATH=/run/current-system/sw/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin' \
+        --change 'CMD ["/init"]' \
+        "$tarball" "$image"
+}
+
+# docker exec does not source /etc/profile, so its PATH never sees the Nix store.
+link_bins() {
+    docker exec "$name" /run/current-system/sw/bin/sh -c '
+        PATH=/run/current-system/sw/bin
+        mkdir -p /usr/bin /bin
+        for bin in /run/current-system/sw/bin/*; do
+            ln -sfn "$bin" "/usr/bin/${bin##*/}"
+        done
+        ln -sfn /run/current-system/sw/bin/bash /bin/bash
+    '
 }
 
 up() {
@@ -25,6 +40,7 @@ up() {
     local i
     for i in $(seq 1 90); do
         if docker exec "$name" /run/current-system/sw/bin/true >/dev/null 2>&1; then
+            link_bins
             return 0
         fi
         sleep 1
@@ -66,6 +82,7 @@ fix_dns() {
 }
 
 run_test() {
+    link_bins
     fix_dns
     docker cp "$here/inside.sh" "$name":/home/tester/inside.sh
     docker exec "$name" /run/current-system/sw/bin/chown -R tester:users /home/tester

@@ -24,6 +24,10 @@ switch profile="":
     fi
     # --impure belongs to home-manager so its Nix build can read
     # HM_USERNAME, HM_HOME, USER, and HOME. `nix run --impure` does not.
+    export USER="${USER:-$(id -un)}"
+    export HOME="${HOME:-$(getent passwd "$USER" | cut -d: -f6)}"
+    export HM_USERNAME="${HM_USERNAME:-$USER}"
+    export HM_HOME="${HM_HOME:-$HOME}"
     nix run github:nix-community/home-manager -- switch --impure -b backup --flake ".#${cfg}"
     just --justfile ../secrets/justfile login
 
@@ -32,6 +36,10 @@ switch profile="":
 switch-term profile:
     #!/usr/bin/env bash
     set -euo pipefail
+    export USER="${USER:-$(id -un)}"
+    export HOME="${HOME:-$(getent passwd "$USER" | cut -d: -f6)}"
+    export HM_USERNAME="${HM_USERNAME:-$USER}"
+    export HM_HOME="${HM_HOME:-$HOME}"
     nix run github:nix-community/home-manager -- switch --impure -b backup --flake ".#{{profile}}-term_only_env"
     just --justfile ../secrets/justfile login
 

@@ -26,6 +26,17 @@
         bashInteractive
     ];
 
+    # docker exec starts a non-login shell whose PATH is /usr/bin:/bin.
+    # NixOS keeps ls, bash, git, and just in the system profile, so link them
+    # onto that default PATH.
+    system.activationScripts.linkContainerBins = ''
+        mkdir -p /usr/bin /bin
+        for bin in /run/current-system/sw/bin/*; do
+            ln -sfn "$bin" "/usr/bin/''${bin##*/}"
+        done
+        ln -sfn /run/current-system/sw/bin/bash /bin/bash
+    '';
+
     users.users.tester = {
         isNormalUser = true;
         extraGroups = [ "wheel" ];
