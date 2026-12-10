@@ -39,7 +39,7 @@
 
     users.users.tester = {
         isNormalUser = true;
-        extraGroups = [ "wheel" ];
+        extraGroups = [ "wheel" "tty" ];
         createHome = true;
     };
     security.sudo.wheelNeedsPassword = false;

@@ -18,6 +18,13 @@
                     ""
                     "${pkgs.gh}/bin/gh auth git-credential"
                 ];
+                # checkout, fetch, pull, push, reset, restore, and switch then
+                # pass --recurse-submodules. Push uses on-demand, so a needed
+                # submodule commit is pushed before the parent.
+                submodule.recurse = true;
+                # clone does not honor submodule.recurse. Clear the alias for
+                # the real invocation so this does not call itself.
+                alias.clone = "!git -c alias.clone= clone --recurse-submodules";
             };
         };
     };
