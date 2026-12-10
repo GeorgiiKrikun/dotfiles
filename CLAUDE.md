@@ -26,6 +26,7 @@ Nix flakes, driven by `just` recipes.
 | `configs/` | App configs symlinked into `~/.config` by home-manager (kitty, hypr, waybar, mako, nvim, zsh) |
 | `secrets/` | Standalone sops/age secrets tooling; encrypted data in the `store/` submodule |
 | `nixos-rapsberry/` | Raspberry Pi 5 NixOS config (`nixosConfigurations.rpi5`, aarch64) |
+| `tests/container/` | NixOS container image and `just all` runner for a fresh `just switch-term` |
 | `utils/`, `wallpapers/` | Helper scripts and assets |
 
 Images are tracked via git-lfs (`.gitattributes`). `secrets/store` is a git

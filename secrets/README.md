@@ -92,6 +92,8 @@ convenience on top of the personal-key root.
 ## Tool login
 
 `just login` reads flat keys from `store/secrets.yaml`. Each key is optional.
+The first switch installs `gh` and `cursor-agent` into `~/.nix-profile`, which
+the current shell is not using yet. Login looks in that profile on its own.
 
 | Key | What login does |
 |---|---|

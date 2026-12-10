@@ -53,6 +53,34 @@ def age_key_path() -> Path:
     return Path.home() / ".config" / "sops" / "age" / "keys.txt"
 
 
+def profile_bins() -> list[Path]:
+    """Profiles a first `just switch` has not put on PATH yet."""
+    home = Path.home()
+    user = os.environ.get("USER") or home.name
+    return [
+        home / ".nix-profile" / "bin",
+        Path(f"/etc/profiles/per-user/{user}/bin"),
+    ]
+
+
+def command(name: str) -> str | None:
+    found = shutil.which(name)
+    if found:
+        return found
+    for directory in profile_bins():
+        path = directory / name
+        if path.is_file() and os.access(path, os.X_OK):
+            return str(path)
+    return None
+
+
+def with_profile_path(env: dict[str, str]) -> dict[str, str]:
+    prefix = os.pathsep.join(str(path) for path in profile_bins() if path.is_dir())
+    if prefix:
+        env["PATH"] = prefix + os.pathsep + env.get("PATH", "")
+    return env
+
+
 def redact(text: str, secrets: list[str]) -> str:
     redacted = text
     for secret in secrets:
@@ -96,11 +124,11 @@ def atomic_write(path: Path, text: str, mode: int) -> bool:
 
 def login_cursor(key: str, errors: list[str]) -> None:
     install_secret_file("cursor_api_key", key)
-    agent = shutil.which("cursor-agent")
+    agent = command("cursor-agent")
     if agent is None:
         log("cursor-agent is not installed; saved the key only")
         return
-    env = os.environ.copy()
+    env = with_profile_path(os.environ.copy())
     env["CURSOR_API_KEY"] = key
     env["NO_OPEN_BROWSER"] = "1"
     env.pop("CURSOR_AUTH_TOKEN", None)
@@ -136,7 +164,7 @@ def install_secret_file(name: str, value: str) -> None:
 
 
 def gh_env() -> dict[str, str]:
-    env = os.environ.copy()
+    env = with_profile_path(os.environ.copy())
     env.pop("GH_TOKEN", None)
     env.pop("GITHUB_TOKEN", None)
     env["GH_PROMPT_DISABLED"] = "1"
@@ -144,19 +172,20 @@ def gh_env() -> dict[str, str]:
 
 
 def login_github(token: str, errors: list[str]) -> None:
-    if shutil.which("gh") is None:
+    gh = command("gh")
+    if gh is None:
         log("gh is not installed; skipped github_token")
         return
     env = gh_env()
     status = subprocess.run(
-        ["gh", "auth", "status", "--hostname", "github.com"],
+        [gh, "auth", "status", "--hostname", "github.com"],
         capture_output=True,
         text=True,
         env=env,
     )
     if status.returncode == 0:
         current = subprocess.run(
-            ["gh", "auth", "token", "--hostname", "github.com"],
+            [gh, "auth", "token", "--hostname", "github.com"],
             capture_output=True,
             text=True,
             env=env,
@@ -177,7 +206,7 @@ def login_github(token: str, errors: list[str]) -> None:
 
     proc = subprocess.run(
         [
-            "gh",
+            gh,
             "auth",
             "login",
             "--hostname",
