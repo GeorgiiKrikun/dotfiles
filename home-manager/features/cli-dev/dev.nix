@@ -22,6 +22,9 @@ in
             tree-sitter
             ouch
             gh
+            (rust-bin.stable.latest.default.override {
+                extensions = [ "rust-src" "rust-analyzer" ];
+            })
         ]) ++ lib.optionals pkgs.stdenv.isLinux [ pkgs.nsight_systems ];
     };
 }

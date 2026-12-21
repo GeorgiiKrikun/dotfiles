@@ -59,7 +59,7 @@ so it can build Pi closures under QEMU).
 ## home-manager structure
 
 - `profiles/` — one file per profile. `environments.term` and `environments.full` are lists of feature names. Hostnames select the profile.
-- `features/` — one module per feature. Each module declares `features.<name>.enable` and, when enabled, the programs and settings for that feature. A directory under `features/` is one feature: its `default.nix` declares the enable flag and imports the files in that directory. `cli-dev/` is shell, git, dev tools, Bitwarden CLI, Neovim, and the GitHub placeholder. `graphical-login-session/` is the account, desktop config, session agents, SSH client, and default applications. `apps/` is Spotify, Zoom, and Telegram. `games/` is Lutris, Discord, and NixOS Steam. Standalone files remain their own features: `base`, `cursor` (celantur), and `claude` (home).
+- `features/` — one module per feature. Each module declares `features.<name>.enable` and, when enabled, the programs and settings for that feature. A directory under `features/` is one feature: its `default.nix` declares the enable flag and imports the files in that directory. `cli-dev/` is shell, git, dev tools (including the Rust toolchain from rust-overlay, with `rust-src` and `rust-analyzer`), Bitwarden CLI, Neovim, and the GitHub placeholder. `graphical-login-session/` is the account, desktop config, session agents, SSH client, and default applications. `apps/` is Spotify, Zoom, and Telegram. `games/` is Lutris, Discord, and NixOS Steam. Standalone files remain their own features: `base`, `cursor` (celantur), and `claude` (home).
 
 Configs are linked with `config.lib.file.mkOutOfStoreSymlink` so edits under
 `configs/` take effect live without a rebuild. zsh and nvim are wired up through

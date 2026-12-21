@@ -168,7 +168,6 @@ in
         networkmanagerapplet
         polkit_gnome
         libreoffice
-        rustup
         typst
         playerctl
         # Document / media viewers

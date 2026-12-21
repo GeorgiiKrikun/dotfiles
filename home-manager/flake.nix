@@ -8,9 +8,13 @@
             url = "github:nix-community/home-manager";
             inputs.nixpkgs.follows = "nixpkgs";
         };
+        rust-overlay = {
+            url = "github:oxalica/rust-overlay";
+            inputs.nixpkgs.follows = "nixpkgs";
+        };
     };
 
-    outputs = { self, nixpkgs, nixpkgs-unstable, home-manager }:
+    outputs = { self, nixpkgs, nixpkgs-unstable, home-manager, rust-overlay }:
         let
             lib = nixpkgs.lib;
 
@@ -36,7 +40,7 @@
                 import nixpkgs {
                     system = system;
                     config.allowUnfree = true;
-                    overlays = [ (unstableOverlay system) ];
+                    overlays = [ (unstableOverlay system) rust-overlay.overlays.default ];
                 };
 
             mkHomeConfig = { system, profile, environment }:
