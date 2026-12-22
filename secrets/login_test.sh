@@ -106,13 +106,16 @@ grep -F -q -- "--list-models" "$tmp/stubs/cursor-args"
 grep -F -q match "$tmp/stubs/cursor-key"
 grep -F -q no-browser "$tmp/stubs/cursor-key"
 grep -F -q "updated $XDG_CONFIG_HOME/dotfiles-secrets/claude_code_oauth_token" <<<"$out"
+grep -F -q "updated $XDG_CONFIG_HOME/dotfiles-secrets/nix_access_tokens.conf" <<<"$out"
 grep -F -q "wrote ~/.ssh/id_ed25519" <<<"$out"
 printf '%s\n' "$TOKEN" | cmp - "$tmp/stubs/login-stdin"
+printf 'access-tokens = github.com=%s\n' "$TOKEN" | cmp - "$XDG_CONFIG_HOME/dotfiles-secrets/nix_access_tokens.conf"
 printf '%s\n' "$CURSOR" | cmp - "$XDG_CONFIG_HOME/dotfiles-secrets/cursor_api_key"
 printf '%s\n' "$CLAUDE" | cmp - "$XDG_CONFIG_HOME/dotfiles-secrets/claude_code_oauth_token"
 assert_mode "$XDG_CONFIG_HOME/dotfiles-secrets" 700
 assert_mode "$XDG_CONFIG_HOME/dotfiles-secrets/cursor_api_key" 600
 assert_mode "$XDG_CONFIG_HOME/dotfiles-secrets/claude_code_oauth_token" 600
+assert_mode "$XDG_CONFIG_HOME/dotfiles-secrets/nix_access_tokens.conf" 600
 assert_mode "$HOME/.ssh" 700
 assert_mode "$HOME/.ssh/id_ed25519" 600
 if [ -e "$HOME/.ssh/id_ed25519.pub" ]; then
@@ -131,6 +134,7 @@ printf '%s\n' "$out"
 assert_no_secrets "$out"
 grep -F -q "gh already logged in" <<<"$out"
 grep -F -q "unchanged $XDG_CONFIG_HOME/dotfiles-secrets/cursor_api_key" <<<"$out"
+grep -F -q "unchanged $XDG_CONFIG_HOME/dotfiles-secrets/nix_access_tokens.conf" <<<"$out"
 grep -F -q "ssh key already present" <<<"$out"
 if [ -e "$tmp/stubs/login-stdin" ]; then
     echo "gh auth login ran even though the saved token matched" >&2

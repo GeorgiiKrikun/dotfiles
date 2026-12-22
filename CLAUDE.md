@@ -92,7 +92,8 @@ inside sops. Not wired through sops-nix: the store lives outside the
 home-manager flake, and decrypted values must not enter the Nix store.
 `just switch` in home-manager runs `secrets/just login`, which decrypts at
 switch time and signs in `gh`, Cursor CLI, and Claude Code when those secrets
-exist.
+exist. `github_token` is also written as a Nix access token, which the
+home-manager-managed `~/.config/nix/nix.conf` includes.
 
 ```bash
 cd secrets

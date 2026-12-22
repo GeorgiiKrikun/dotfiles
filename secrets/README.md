@@ -18,7 +18,7 @@ secrets/
   flake.nix     devshell: sops, age, ssh-to-age, rbw, python3
   .sops.yaml    recipient rules — PUBLIC age keys only (safe to commit)
   justfile      workflow recipes
-  login.py      apply store/secrets.yaml to gh, Cursor CLI, Claude Code, ssh
+  login.py      apply store/secrets.yaml to gh, Nix, Cursor CLI, Claude Code, ssh
   store/        git submodule -> PRIVATE repo; holds encrypted secrets.yaml
 ```
 
@@ -97,7 +97,7 @@ the current shell is not using yet. Login looks in that profile on its own.
 
 | Key | What login does |
 |---|---|
-| `github_token` | `gh auth login --with-token`. A classic PAT. `gh` asks for `repo`, `read:org`, and `gist`; add `write:packages` if you publish packages. An existing `gh` login is left in place, including when the saved token differs. |
+| `github_token` | `gh auth login --with-token`. A classic PAT. `gh` asks for `repo`, `read:org`, and `gist`; add `write:packages` if you publish packages. An existing `gh` login is left in place, including when the saved token differs. The token is also written to `~/.config/dotfiles-secrets/nix_access_tokens.conf`, which the home-manager `nix.conf` includes, so Nix fetches `github:` flakes with it (higher API rate limit, private inputs). |
 | `cursor_api_key` | A Cursor dashboard key whose type is Cursor and whose permissions include the CLI. `just login` exchanges it for a stored CLI session. No browser prompt. |
 | `claude_code_oauth_token` | Written the same way. Generate it once with `claude setup-token` (about a year). The `claude` wrapper exports it only when `~/.claude/.credentials.json` is missing. |
 | `ssh_ed25519_private` | Installed to `~/.ssh/id_ed25519` when that file is absent. `just deploy-ssh` still overwrites a chosen path on purpose. |

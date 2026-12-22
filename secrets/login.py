@@ -5,6 +5,7 @@ Every key in store/secrets.yaml is optional. Missing keys are skipped.
 Values are never printed.
 
   github_token              classic PAT, passed to `gh auth login --with-token`
+                            and written as a Nix access token for github.com.
   cursor_api_key            Cursor dashboard API key. Exchanged for a stored
                             CLI session, with no browser login.
   claude_code_oauth_token   token printed by `claude setup-token`. The claude
@@ -163,6 +164,11 @@ def install_secret_file(name: str, value: str) -> None:
     log(f"{'updated' if changed else 'unchanged'} {path}")
 
 
+def install_nix_access_token(token: str) -> None:
+    """The home-manager nix.conf pulls this file in with `!include`."""
+    install_secret_file("nix_access_tokens.conf", f"access-tokens = github.com={token}")
+
+
 def gh_env() -> dict[str, str]:
     env = with_profile_path(os.environ.copy())
     env.pop("GH_TOKEN", None)
@@ -289,6 +295,7 @@ def apply_secrets(data: dict) -> int:
     token = optional_str(data, "github_token")
     if token is not None:
         login_github(token, errors)
+        install_nix_access_token(token)
     cursor = optional_str(data, "cursor_api_key")
     if cursor is not None:
         login_cursor(cursor, errors)

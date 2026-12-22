@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 {
     options.features.base.enable = lib.mkEnableOption "home-manager baseline";
 
@@ -23,5 +23,15 @@
         );
         home.stateVersion = lib.mkDefault "24.11";
         programs.home-manager.enable = true;
+
+        # ~/.config/nix/nix.conf. nix.package only validates the generated file
+        # at build time; it is not installed. `secrets/just login` writes the
+        # included file from github_token, so Nix fetches from GitHub with a
+        # token. `!include` skips it when it is missing or unreadable.
+        nix.package = pkgs.nix;
+        nix.settings.experimental-features = [ "nix-command" "flakes" ];
+        nix.extraOptions = ''
+            !include ${config.xdg.configHome}/dotfiles-secrets/nix_access_tokens.conf
+        '';
     };
 }
