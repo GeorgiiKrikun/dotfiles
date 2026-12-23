@@ -83,7 +83,8 @@ hl.animation({
 
 local mainMod = "SUPER"
 local terminal = "kitty"
-local menu = "wofi --show run"
+local noctalia = "noctalia msg "
+local menu = noctalia .. "panel-toggle launcher"
 
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
@@ -93,6 +94,12 @@ hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 -- Maximize: fills the usable area (keeps the bar/gaps), unlike true fullscreen.
 hl.bind(mainMod .. " + M", hl.dsp.window.fullscreen({ mode = "maximized" }))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
+
+-- Noctalia panels
+hl.bind(mainMod .. " + comma", hl.dsp.exec_cmd(noctalia .. "settings-toggle"))
+hl.bind(mainMod .. " + N", hl.dsp.exec_cmd(noctalia .. "panel-toggle control-center"))
+hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(noctalia .. "panel-toggle clipboard"))
+hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd(noctalia .. "panel-toggle session"))
 
 hl.bind(mainMod .. " + H", hl.dsp.focus({ direction = "left" }))
 hl.bind(mainMod .. " + L", hl.dsp.focus({ direction = "right" }))
@@ -176,8 +183,11 @@ hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:mag
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag())
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize())
 
-hl.bind("Print", hl.dsp.exec_cmd("grim -g \"$(slurp)\" - | wl-copy"))
-hl.bind("SHIFT + Print", hl.dsp.exec_cmd("grim - | wl-copy"))
+-- Screenshots: saved to ~/Pictures and copied to the clipboard
+-- ([shell.screenshot] in noctalia/config.toml).
+hl.bind("Print", hl.dsp.exec_cmd(noctalia .. "screenshot-region"))
+hl.bind("SHIFT + Print", hl.dsp.exec_cmd(noctalia .. "screenshot-fullscreen"))
+hl.bind("CTRL + Print", hl.dsp.exec_cmd(noctalia .. "screenshot-region --annotate"))
 
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("pamixer -i 5"), { locked = true, repeating = true })
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("pamixer -d 5"), { locked = true, repeating = true })
@@ -190,23 +200,25 @@ hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true 
 hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl s 5%+"), { locked = true, repeating = true })
 hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl s 5%-"), { locked = true, repeating = true })
 
+-- Border colours come from Noctalia's palette. It writes noctalia.lua next to
+-- this file (git-ignored) on its first run; until then the defaults apply.
+pcall(function() require("noctalia").apply_theme() end)
+
 hl.config({
     general = {
-        gaps_in = 4,
-        gaps_out = 8,
+        gaps_in = 5,
+        gaps_out = 10,
         border_size = 2,
-        col = {
-            active_border = { colors = { "rgba(88c0d0ff)", "rgba(81a1c1ff)" }, angle = 45 },
-            inactive_border = "rgba(3b4252aa)",
-        },
         layout = "dwindle",
         allow_tearing = false,
     },
     decoration = {
-        rounding = 8,
+        rounding = 20,
+        rounding_power = 2,
         blur = {
             enabled = true,
-            size = 4,
+            xray = true,
+            size = 3,
             passes = 2,
             vibrancy = 0.1696,
         },
@@ -261,10 +273,41 @@ hl.window_rule{
     float = true,
 }
 
+hl.window_rule({
+    name = "Noctalia settings",
+    match = { class = "dev.noctalia.Noctalia" },
+    float = true,
+    size = "monitor_w*0.5625 monitor_h*0.85",
+})
+
+-- Maximized (SUPER+M) fills the screen edge to edge: no gaps, border or rounding,
+-- so it looks different from a lone tiled window. f[1] matches a workspace that
+-- has a maximized window; floating windows on it keep their look.
+hl.workspace_rule({ workspace = "f[1]", gaps_out = 0, gaps_in = 0 })
+hl.window_rule({
+    name = "maximized-flat",
+    match = { float = false, workspace = "f[1]" },
+    border_size = 0,
+    rounding = 0,
+})
+
+-- Noctalia animates its own surfaces; Hyprland's layer animations on top glitch.
+local noctaliaLayers = "^noctalia-(bar-.+|notification|dock|panel|attached-panel|osd|window-switcher)$"
+hl.layer_rule({
+    name = "noctalia-no-anim",
+    match = { namespace = noctaliaLayers },
+    no_anim = true,
+})
+hl.layer_rule({
+    name = "noctalia-blur",
+    match = { namespace = noctaliaLayers },
+    ignore_alpha = 0.5,
+    blur = true,
+    blur_popups = true,
+})
+
 hl.on("hyprland.start", function()
-    hl.exec_cmd("waybar")
-    hl.exec_cmd("mako")
-    hl.exec_cmd("awww-daemon")
+    hl.exec_cmd("noctalia")
     hl.exec_cmd("nm-applet --indicator")
     hl.exec_cmd("bash -c \"sleep 10 && /home/georgii/software/dotfiles/configs/hypr/connect-headphones.sh\"")
 end)
