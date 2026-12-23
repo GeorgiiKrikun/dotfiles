@@ -16,7 +16,7 @@ let
     '';
 in
 {
-    config = lib.mkIf (config.features."graphical-login-session".enable && pkgs.stdenv.isLinux) {
+    config = lib.mkIf (config.features."graphical-login-session".enable && pkgs.stdenv.hostPlatform.isLinux) {
         home.packages = [ open nvimOpen pkgs.handlr-regex ];
 
         programs.zsh.shellAliases.o = "open";

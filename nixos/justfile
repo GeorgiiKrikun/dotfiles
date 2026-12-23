@@ -4,3 +4,19 @@ default:
 # Apply the NixOS flake. Impure so /etc/nixos/hardware-configuration.nix is visible.
 switch:
     sudo nixos-rebuild switch --impure --flake .#nixos
+
+# Move every input in flake.lock to its branch head. Run `just switch` after.
+update:
+    nix flake update
+
+# The current generation always stays. Your home-manager generations:
+# `just gc` in home-manager/.
+# Keep the last `keep` system generations, collect garbage, update GRUB.
+gc keep="3":
+    sudo nix-env -p /nix/var/nix/profiles/system --delete-generations +{{keep}}
+    sudo nix-collect-garbage
+    sudo /nix/var/nix/profiles/system/bin/switch-to-configuration boot
+
+# Replace identical files in the store with hard links. Slow on a large store.
+optimise:
+    sudo nix store optimise

@@ -11,7 +11,7 @@ in
         home.file = {
             ".config/kitty".source = config.lib.file.mkOutOfStoreSymlink
                 "${dotfiles}/configs/kitty";
-        } // lib.optionalAttrs (!pkgs.stdenv.isDarwin) {
+        } // lib.optionalAttrs (!pkgs.stdenv.hostPlatform.isDarwin) {
             ".vscode/extensions/ms-vscode.cpptools/extension".source =
                 "${pkgs.vscode-extensions.ms-vscode.cpptools}/share/vscode/extensions/ms-vscode.cpptools";
             ".config/hypr".source = config.lib.file.mkOutOfStoreSymlink

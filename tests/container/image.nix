@@ -1,16 +1,27 @@
 # A real NixOS system packaged as a container rootfs.
 # System tools live in the system profile. The tester user profile starts empty,
 # which is what Home Manager expects.
-{ pkgs, modulesPath, ... }:
+{ lib, pkgs, modulesPath, ... }:
 {
     imports = [ "${modulesPath}/virtualisation/docker-image.nix" ];
 
     documentation.enable = false;
-    system.stateVersion = "26.05";
+    system.stateVersion = "26.11";
+
+    # Runs just before systemd. Docker mounts the container's cgroup read-only
+    # without --privileged, and systemd needs to write it. docker-image.nix
+    # writes /run/systemd/container next, but activation has just mounted an
+    # empty /run, so the directory must exist first.
+    boot.postBootCommands = lib.mkBefore ''
+        mount -o remount,rw /sys/fs/cgroup
+        mkdir -p /run/systemd
+    '';
 
     nix.settings = {
         experimental-features = [ "nix-command" "flakes" ];
         trusted-users = [ "root" "tester" ];
+        # The build sandbox cannot mount /proc under Docker's masked paths.
+        sandbox = false;
     };
 
     # resolvconf replaces the resolver Docker injects with an empty file.

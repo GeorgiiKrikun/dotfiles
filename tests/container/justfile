@@ -9,7 +9,7 @@ build:
 load: build
     ./test.sh load
 
-# Boot a privileged systemd container.
+# Boot the systemd container. It is not privileged.
 up:
     ./test.sh up
 

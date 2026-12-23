@@ -2,10 +2,10 @@
     description = "My core system dependencies";
 
     inputs = {
-        nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+        nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
         nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
         home-manager = {
-            url = "github:nix-community/home-manager";
+            url = "github:nix-community/home-manager/release-26.11";
             inputs.nixpkgs.follows = "nixpkgs";
         };
         rust-overlay = {
@@ -20,8 +20,8 @@
 
             profiles = (import ./profiles).profiles;
 
-            # Packages pulled from nixos-unstable while 26.05 lags behind.
-            # claude-code needs >= 2.1.280 for Opus 5.5; cursor-cli for freshness.
+            # Fast-moving tools come from nixos-unstable: stable branches rarely
+            # backport claude-code or cursor-cli. `just update-tools` refreshes them.
             unstableOverlay = system: final: prev:
                 let
                     unstable = import nixpkgs-unstable {
@@ -30,10 +30,6 @@
                     };
                 in {
                     inherit (unstable) claude-code cursor-cli;
-                }
-                # 26.05's nsight_systems (2025.1) deletes bin/nsys and bin/nsys-ui.
-                // lib.optionalAttrs (lib.hasSuffix "-linux" system) {
-                    nsight_systems = unstable.cudaPackages.nsight_systems;
                 };
 
             mkPkgs = system:

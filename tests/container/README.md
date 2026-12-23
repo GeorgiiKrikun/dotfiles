@@ -33,8 +33,14 @@ just all
 `PROFILE=home just test` repeats the switch against another profile without
 rebuilding. `just down` removes the container.
 
-The container name and image name are both `dotfiles-nixos-test`. Boot uses
-`--privileged` and `--cgroupns=host` because the system runs under systemd.
+The container name and image name are both `dotfiles-nixos-test`. Boot does
+not use `--privileged`. That would give the container's systemd the host's
+`/dev` (VTs, GPU, input) and a writable `/sys`, and one such boot logged out
+the desktop session. `test.sh` adds only `SYS_ADMIN`, so activation can mount
+`/run` and the image can remount its own cgroup read-write for systemd.
+`container=docker` tells systemd it is a guest. Docker's device allowlist
+still blocks host devices. Nix builds in the image run without the sandbox,
+which cannot mount `/proc` under Docker's masked paths.
 
 ```bash
 docker exec -it dotfiles-nixos-test bash

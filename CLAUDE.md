@@ -48,6 +48,19 @@ cd home-manager && just switch home     # skip hostname detection
 cd home-manager && just switch-term celantur  # .#<profile>-term_only_env
 cd home-manager && just install-dotfiles # removes conflicting ~/.zshrc & ~/.config/nvim first, then switches
 ```
+
+**Updating:** `flake.lock` pins exact commits, so nothing moves until the lock
+is updated. `just update` in `nixos/` or `home-manager/` moves every input to
+its branch head; `just update-tools` in `home-manager/` moves only
+`nixpkgs-unstable` (claude-code, cursor-cli). Switch afterwards.
+
+**Cleaning:** `just gc` deletes old generations and collects garbage. In
+`home-manager/` it deletes your home-manager and nix profile generations older
+than 14 days (`just gc 3` for 3 days). In `nixos/` it keeps the last 3 system
+generations (`just gc 5` for 5), then rewrites the GRUB menu. `just roots` in
+`home-manager/` lists leftover GC roots such as `result` links. `just optimise`
+in `nixos/` hard-links identical store files.
+
 Each profile in `profiles/` has two feature lists, `environments.term` and `environments.full`. `just switch` activates the full list. `just switch-term` activates the term list. A feature module in `features/` owns the programs and settings for that name; the environment outputs only turn those features on. `celantur` hostnames include `georgii-laptop`. `home` hostnames are unset. The full list adds `graphical-login-session` and `apps`. `celantur` also enables `cursor`. `home` also enables `claude` and `games`. NixOS Steam follows `games` on the full list. An unknown hostname does not switch.
 
 home-manager flake outputs, per profile: `<profile>-full_env` and `<profile>-term_only_env` (`x86_64-linux`), plus `<profile>-full_env-darwin` (`aarch64-darwin`).
@@ -110,6 +123,8 @@ See `secrets/README.md` for the full trust model and first-time setup. Only
 ## Conventions
 
 - Nix files use 4-space indentation.
-- Flakes pin `nixpkgs` to `nixos-26.05` (the Pi uses `nixos-25.11`).
+- Flakes pin `nixpkgs` to `nixos-26.11` (the Pi too); home-manager uses
+  `release-26.11`. claude-code and cursor-cli come from `nixos-unstable`
+  through an overlay in `home-manager/flake.nix`.
 - `nixpkgs.config.allowUnfree = true` is set in both system and home layers.
 - Ongoing ideas / TODOs live in `todo.md` and `long-plan-todo.md`.

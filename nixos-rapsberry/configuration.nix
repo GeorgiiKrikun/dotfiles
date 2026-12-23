@@ -90,7 +90,7 @@
 
   environment.systemPackages = with pkgs; [
     mpv           # local video playback, MPRIS media controls via KDEConnect
-    xfce.thunar   # file manager for browsing local drives
+    thunar        # file manager for browsing local drives
     waybar        # status bar with KDEConnect tray indicator
     git
   ];

@@ -36,7 +36,15 @@ link_bins() {
 
 up() {
     docker rm -f "$name" >/dev/null 2>&1 || true
-    docker run -d --name "$name" --privileged --cgroupns=host "$image" /init
+    # Never --privileged: that hands systemd the host's VTs, GPU, input, and a
+    # writable /sys, and a boot with it logged out the desktop session.
+    # SYS_ADMIN only lets activation mount /run and the image remount its own
+    # cgroup. Docker's device allowlist still keeps host devices out.
+    docker run -d --name "$name" \
+        --cap-add SYS_ADMIN \
+        --cgroupns=private \
+        -e container=docker \
+        "$image" /init
     local i
     for i in $(seq 1 90); do
         if docker exec "$name" /run/current-system/sw/bin/true >/dev/null 2>&1; then

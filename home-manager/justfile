@@ -28,7 +28,8 @@ switch profile="":
     export HOME="${HOME:-$(getent passwd "$USER" | cut -d: -f6)}"
     export HM_USERNAME="${HM_USERNAME:-$USER}"
     export HM_HOME="${HM_HOME:-$HOME}"
-    nix run github:nix-community/home-manager -- switch --impure -b backup --flake ".#${cfg}"
+    # --inputs-from runs the home-manager CLI pinned in flake.lock.
+    nix run --inputs-from . home-manager -- switch --impure -b backup --flake ".#${cfg}"
     just --justfile ../secrets/justfile login
 
 # Activate the term-only environment. The profile is required: a container
@@ -40,8 +41,37 @@ switch-term profile:
     export HOME="${HOME:-$(getent passwd "$USER" | cut -d: -f6)}"
     export HM_USERNAME="${HM_USERNAME:-$USER}"
     export HM_HOME="${HM_HOME:-$HOME}"
-    nix run github:nix-community/home-manager -- switch --impure -b backup --flake ".#{{profile}}-term_only_env"
+    nix run --inputs-from . home-manager -- switch --impure -b backup --flake ".#{{profile}}-term_only_env"
     just --justfile ../secrets/justfile login
+
+# Move every input in flake.lock to its branch head. Run `just switch` after.
+update:
+    nix flake update
+
+# Only nixpkgs-unstable: newest claude-code and cursor-cli. Run `just switch` after.
+update-tools:
+    nix flake update nixpkgs-unstable
+
+# Covers the home-manager and nix profiles. The current generation and the one
+# that was active `days` days ago stay; `just gc 0` keeps only the current one.
+# System generations: `just gc` in nixos/.
+# Delete your generations older than `days` days, then collect garbage.
+gc days="14":
+    nix-collect-garbage --delete-older-than {{days}}d
+
+# Mostly `result` links left by `nix build`. Delete the ones you no longer
+# need, then run `just gc`.
+# List GC roots other than profiles, with closure sizes.
+roots:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    nix-store --gc --print-roots \
+        | grep -v -E '^"?(/proc/|/run/|\{)|/profiles/|/gcroots/current-home"|/flake-registry\.json"' \
+        | while read -r line; do
+            root=${line%%\" -> *}
+            path=${line##* -> }
+            printf '%10s  %s\n' "$(nix path-info -Sh "$path" | cut -f2 | xargs)" "${root#\"}"
+        done
 
 # Remove existing dotfiles that home-manager would refuse to overwrite
 clean-dotfiles:

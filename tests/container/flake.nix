@@ -1,7 +1,7 @@
 {
     description = "NixOS container image for home-manager switch and login tests";
 
-    inputs.nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    inputs.nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
 
     outputs = { self, nixpkgs }: {
         nixosConfigurations.container = nixpkgs.lib.nixosSystem {

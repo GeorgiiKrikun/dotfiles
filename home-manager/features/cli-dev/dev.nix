@@ -25,6 +25,6 @@ in
             (rust-bin.stable.latest.default.override {
                 extensions = [ "rust-src" "rust-analyzer" ];
             })
-        ]) ++ lib.optionals pkgs.stdenv.isLinux [ pkgs.nsight_systems ];
+        ]) ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.cudaPackages.nsight_systems ];
     };
 }
