@@ -280,6 +280,17 @@ hl.window_rule({
     size = "monitor_w*0.5625 monitor_h*0.85",
 })
 
+-- Maximized (SUPER+M) fills the screen edge to edge: no gaps, border or rounding,
+-- so it looks different from a lone tiled window. f[1] matches a workspace that
+-- has a maximized window; floating windows on it keep their look.
+hl.workspace_rule({ workspace = "f[1]", gaps_out = 0, gaps_in = 0 })
+hl.window_rule({
+    name = "maximized-flat",
+    match = { float = false, workspace = "f[1]" },
+    border_size = 0,
+    rounding = 0,
+})
+
 -- Noctalia animates its own surfaces; Hyprland's layer animations on top glitch.
 local noctaliaLayers = "^noctalia-(bar-.+|notification|dock|panel|attached-panel|osd|window-switcher)$"
 hl.layer_rule({
