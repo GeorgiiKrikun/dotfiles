@@ -1,7 +1,7 @@
 --!nonstrict
 -- Shows MAX while the focused window is maximized. Hyprland's activewindow
 -- `fullscreen` field: 0 = none, 1 = maximized, 2 = fullscreen. Polled once a
--- second, like the old Waybar module.
+-- second.
 
 barWidget.setText("MAX")
 barWidget.setColor("primary")

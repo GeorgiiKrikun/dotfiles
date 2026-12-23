@@ -40,7 +40,6 @@ directory = "~/software/dotfiles/wallpapers"
 [wallpaper.default]
 path = "~/software/dotfiles/wallpapers/gothic_armada.jpg"
 
-# Same modules as the old Waybar, in the same places.
 [bar.main]
 thickness   = 55
 radius      = 15

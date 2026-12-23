@@ -23,10 +23,6 @@ in
                 "${pkgs.vscode-extensions.ms-vscode.cpptools}/share/vscode/extensions/ms-vscode.cpptools";
             ".config/hypr".source = config.lib.file.mkOutOfStoreSymlink
                 "${dotfiles}/configs/hypr";
-            ".config/waybar".source = config.lib.file.mkOutOfStoreSymlink
-                "${dotfiles}/configs/waybar";
-            ".config/mako".source = config.lib.file.mkOutOfStoreSymlink
-                "${dotfiles}/configs/mako";
             ".config/noctalia".source = config.lib.file.mkOutOfStoreSymlink
                 "${dotfiles}/configs/noctalia";
         };

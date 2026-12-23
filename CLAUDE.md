@@ -23,7 +23,7 @@ Nix flakes, driven by `just` recipes.
 |---|---|
 | `nixos/` | NixOS system flake — `nixosConfigurations.nixos` (`configuration.nix`; disks/bootloader from `/etc/nixos/hardware-configuration.nix`, impure) |
 | `home-manager/` | home-manager flake — `profiles/` list features, `features/` define programs and settings |
-| `configs/` | App configs symlinked into `~/.config` by home-manager (kitty, hypr, noctalia, nvim, zsh; waybar and mako are no longer started) |
+| `configs/` | App configs symlinked into `~/.config` by home-manager (kitty, hypr, noctalia, nvim, zsh) |
 | `secrets/` | Standalone sops/age secrets tooling; encrypted data in the `store/` submodule |
 | `nixos-rapsberry/` | Raspberry Pi 5 NixOS config (`nixosConfigurations.rpi5`, aarch64) |
 | `tests/container/` | NixOS container image and `just all` runner for a fresh `just switch-term` |

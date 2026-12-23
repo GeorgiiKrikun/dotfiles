@@ -161,13 +161,8 @@ in
         gnumake
         awscli2
         time
-        # Wayland / Hyprland ecosystem
-        waybar
-        wofi
-        mako
-        awww
-        grim
-        slurp
+        # Wayland / Hyprland ecosystem. Bar, launcher, notifications, wallpaper
+        # and screenshots come from Noctalia (home-manager).
         wl-clipboard
         brightnessctl
         pamixer
@@ -189,6 +184,8 @@ in
     system.stateVersion = "25.11";
 
     services.blueman.enable = true;
+    # Battery state for Noctalia's battery widget (the laptop).
+    services.upower.enable = true;
     # Follows the home-manager "games" feature for this machine's profile.
     programs.steam = {
         enable = lib.elem "games" enabledFeatures;
