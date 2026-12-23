@@ -14,6 +14,9 @@ font_family = "Inter" # unset, it falls back to DejaVu Sans
 [shell.greeter_sync]
 auto_sync = true
 
+[shell.shadow]
+alpha = 0.54
+
 [theme]
 mode    = "dark"
 source  = "builtin"
@@ -39,6 +42,13 @@ path = "~/software/dotfiles/wallpapers/gothic_armada.jpg"
 
 # Same modules as the old Waybar, in the same places.
 [bar.main]
+thickness   = 55
+radius      = 15
+scale       = 1.65 # icons and spacing; text size is accessibility.font_scale
+font_weight = 600
+# Same distance from the screen edges as windows: general.gaps_out in hyprland.lua.
+margin_ends = 10
+margin_edge = 10
 start  = ["launcher", "workspaces", "active_window", "maximized"]
 center = ["clock"]
 end    = ["keyboard_layout", "volume", "network", "cpu", "memory", "battery", "tray", "notifications", "control-center", "session"]
