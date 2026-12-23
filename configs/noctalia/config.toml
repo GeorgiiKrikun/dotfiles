@@ -10,6 +10,10 @@ font_scale = 1.25 # all shell text, bar included
 [shell]
 font_family = "Inter" # unset, it falls back to DejaVu Sans
 
+# Copy wallpaper, palette and font to the login screen whenever they change.
+[shell.greeter_sync]
+auto_sync = true
+
 [theme]
 mode    = "dark"
 source  = "builtin"

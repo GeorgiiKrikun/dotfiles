@@ -65,21 +65,22 @@ in
     };
     environment.pathsToLink = [ "/share/hypr" ];
 
-    # greetd display manager with tuigreet
-    services.greetd = {
+    # Login screen: Noctalia Greeter on greetd, styled like the Noctalia shell.
+    # Noctalia copies its wallpaper, palette, font and monitor layout here
+    # (Sync, shell.greeter_sync in configs/noctalia). A switch never restarts
+    # greetd, so changes show at the next boot.
+    services.displayManager.noctalia-greeter = {
         enable = true;
+        # Lets Noctalia's Sync run without an admin password (appearance only).
+        passwordlessSyncUsers = [ "georgii" ];
         settings = {
-            default_session = {
-                command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --remember-session --cmd ${pkgs.hyprland}/bin/start-hyprland";
-                user = "greeter";
-            };
+            user.default = "georgii"; # opens at the password field
+            session.default = "Hyprland";
         };
     };
-    # tuigreet stores the last-used username here (needed for --remember)
-    systemd.tmpfiles.rules = [
-        "d /var/cache/tuigreet 0755 greeter greeter - -"
-    ];
-    # Suppress service output so boot messages don't bleed into the tuigreet TUI
+    # The greeter runs as its own user and can't see fonts from home-manager.
+    fonts.packages = [ pkgs.inter ];
+    # Keep greetd's own output off the console the greeter draws on.
     systemd.services.greetd.serviceConfig = {
         StandardOutput = "null";
         StandardError = "journal";
