@@ -1,0 +1,66 @@
+# Noctalia shell. Only settings that differ from the defaults live here; the
+# full list is upstream's example.toml for the installed version. Changes made
+# in the Settings window go to ~/.local/state/noctalia/settings.toml and win
+# over this file.
+
+[accessibility]
+ui_scale   = 1.25 # panels, launcher, popups; the bar has bar.main.scale
+font_scale = 1.25 # all shell text, bar included
+
+[shell]
+font_family = "Inter" # unset, it falls back to DejaVu Sans
+
+[theme]
+mode    = "dark"
+source  = "builtin"
+builtin = "Noctalia"
+
+# Renders the palette next to each app's config: hypr/noctalia.lua and
+# kitty/themes/noctalia.conf (both git-ignored). hyprland.lua and kitty.conf
+# already load them.
+[theme.templates]
+enable_builtin_templates   = true
+builtin_ids                = ["hyprland", "kitty"]
+enable_community_templates = false
+
+[hooks]
+# hyprland.lua reads hypr/noctalia.lua only when the config loads.
+colors_changed = "hyprctl reload"
+
+[wallpaper]
+directory = "~/software/dotfiles/wallpapers"
+
+[wallpaper.default]
+path = "~/software/dotfiles/wallpapers/gothic_armada.jpg"
+
+# Same modules as the old Waybar, in the same places.
+[bar.main]
+start  = ["launcher", "workspaces", "active_window", "maximized"]
+center = ["clock"]
+end    = ["keyboard_layout", "volume", "network", "cpu", "memory", "battery", "tray", "notifications", "control-center", "session"]
+
+[widget.clock]
+format = "{:%a %Y-%m-%d  %H:%M}"
+
+[widget.cpu]
+type = "sysmon"
+stat = "cpu_usage"
+
+[widget.memory]
+type = "sysmon"
+stat = "ram_pct"
+
+[widget.maximized]
+type = "georgii/maximized:maximized"
+
+# Only the local plugins below; an explicit source list replaces the default
+# git sources.
+[plugins]
+enabled     = ["georgii/maximized"]
+auto_update = "none"
+
+[[plugins.source]]
+name     = "dotfiles"
+kind     = "path"
+location = "~/.config/noctalia/plugins"
+enabled  = true

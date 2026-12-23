@@ -135,6 +135,12 @@ in
 
     # Install firefox.
     programs.firefox.enable = true;
+    # File manager. It also serves org.freedesktop.FileManager1 on D-Bus, which
+    # "Show in folder" uses (Noctalia screenshots, browser downloads). The
+    # session bus only finds services installed here, not from home-manager.
+    programs.thunar.enable = true;
+    services.gvfs.enable = true;    # trash, USB drives, network shares
+    services.tumbler.enable = true; # thumbnails, e.g. for screenshots
     programs.zsh.enable = true;
     programs.nix-ld.enable = true;
     programs.nix-ld.libraries = with pkgs; [

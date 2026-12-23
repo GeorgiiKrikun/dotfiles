@@ -34,8 +34,8 @@ in
         xdg.mimeApps = {
             enable = true;
             defaultApplications =
-                use "nvim-open.desktop" [
-                    "inode/directory"
+                use "thunar.desktop" [ "inode/directory" ] # installed by NixOS
+                // use "nvim-open.desktop" [
                     "text/plain"
                     "text/markdown"
                     "text/rust"

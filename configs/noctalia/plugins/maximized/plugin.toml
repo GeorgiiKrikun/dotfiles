@@ -1,0 +1,13 @@
+# Bar widget that shows MAX while the focused window is maximized (SUPER+M).
+# Placed on the bar as [widget.maximized] in ../../config.toml.
+id          = "georgii/maximized"
+name        = "Maximized"
+version     = "1.0.0"
+plugin_api  = 24
+author      = "georgii"
+description = "Shows MAX while the focused Hyprland window is maximized."
+dependencies = ["hyprctl"]
+
+[[widget]]
+id    = "maximized"
+entry = "widget.luau"
