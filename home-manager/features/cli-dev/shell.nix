@@ -6,7 +6,7 @@
             oh-my-zsh = {
                 enable = true;
                 theme = "robbyrussell";
-                plugins = [ "git" "aws" "docker" "docker-compose" "extract" "pip" "rust" "z" ];
+                plugins = [ "git" "aws" "docker" "docker-compose" "extract" "pip" "z" ];
             };
             initContent = lib.mkMerge [
                 (lib.mkBefore ''
