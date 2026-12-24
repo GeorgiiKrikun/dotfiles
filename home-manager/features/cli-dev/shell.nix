@@ -21,5 +21,12 @@
                 EDITOR = "nvim";
             };
         };
+
+        # `use flake` in a project's .envrc loads its dev shell on cd and
+        # keeps it as a GC root in .direnv/, so `just gc` doesn't delete it.
+        programs.direnv = {
+            enable = true;
+            nix-direnv.enable = true;
+        };
     };
 }
