@@ -14,6 +14,9 @@ font_family = "Inter" # unset, it falls back to DejaVu Sans
 [shell.greeter_sync]
 auto_sync = true
 
+[shell.launcher]
+pinned = ["firefox"]
+
 [shell.shadow]
 alpha = 0.54
 
@@ -34,6 +37,21 @@ enable_community_templates = false
 # hyprland.lua reads hypr/noctalia.lua only when the config loads.
 colors_changed = "hyprctl reload"
 
+[location]
+auto_locate = true
+
+[calendar]
+enabled = true
+
+[lockscreen]
+blurred_desktop = true
+
+[dock]
+enabled                   = true
+auto_hide                 = true
+auto_hide_reveal_delay_ms = 125
+active_monitor_only       = true
+
 [wallpaper]
 directory = "~/software/dotfiles/wallpapers"
 
@@ -45,15 +63,18 @@ thickness   = 55
 radius      = 15
 scale       = 1.65 # icons and spacing; text size is accessibility.font_scale
 font_weight = 600
-# Same distance from the screen edges as windows: general.gaps_out in hyprland.lua.
-margin_ends = 10
-margin_edge = 10
+# Flush with the screen edges.
+margin_ends = 0
+margin_edge = 0
 start  = ["launcher", "workspaces", "active_window", "maximized"]
 center = ["clock"]
 end    = ["keyboard_layout", "volume", "network", "cpu", "memory", "battery", "tray", "notifications", "control-center", "session"]
 
 [widget.clock]
 format = "{:%a %Y-%m-%d  %H:%M}"
+
+[widget.network]
+show_label = false
 
 [widget.cpu]
 type = "sysmon"

@@ -11,8 +11,9 @@ in
         # Builds the font cache on switch, so new fonts above show up at once.
         fonts.fontconfig.enable = true;
 
-        # Bar, launcher, notifications, wallpaper, and lock screen. No `settings`:
-        # the config is the out-of-store link below, so edits apply live.
+        # Bar, dock, launcher, notifications, wallpaper, and lock screen. No
+        # `settings`: the config is the out-of-store link below, so edits apply
+        # live.
         programs.noctalia.enable = pkgs.stdenv.hostPlatform.isLinux;
 
         home.file = {
