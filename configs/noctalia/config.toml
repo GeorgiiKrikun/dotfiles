@@ -51,6 +51,7 @@ enabled                   = true
 auto_hide                 = true
 auto_hide_reveal_delay_ms = 125
 active_monitor_only       = true
+reserve_space             = false # windows reach the bottom edge, under the dock
 
 [wallpaper]
 directory = "~/software/dotfiles/wallpapers"
