@@ -2,6 +2,7 @@
 {
     imports = [
         ./shell.nix
+        ./commands.nix
         ./git.nix
         ./dev.nix
         ./rbw.nix
